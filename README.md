@@ -71,8 +71,8 @@ Available on Maven Central — no extra repositories or credentials needed.
 
 ```kotlin
 dependencies {
-    implementation("com.gredok:optionalfield-processor:0.1.0")
-    annotationProcessor("com.gredok:optionalfield-processor:0.1.0")
+    implementation("com.gredok:optionalfield-processor:0.2.0")
+    annotationProcessor("com.gredok:optionalfield-processor:0.2.0")
 }
 
 repositories {
@@ -86,7 +86,7 @@ repositories {
 <dependency>
     <groupId>com.gredok</groupId>
     <artifactId>optionalfield-processor</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -97,7 +97,22 @@ repositories {
 
 ## Annotations forwarded to generated class
 
-Field-level annotations (`@JsonProperty`, `@JsonSerialize`, `@JsonDeserialize`) are forwarded to the generated class. Jakarta Validation annotations (e.g. `@NotNull`) are placed inside the type argument `OptionalField<@NotNull String>`. OpenAPI `@Schema` annotations are dropped.
+Field-level annotations (`@JsonProperty`, `@JsonSerialize`, `@JsonDeserialize`, `@Schema` from OpenAPI) are forwarded to the generated class. When Swagger annotations are on the compilation classpath, every generated field receives an OpenAPI `implementation = <FieldType>.class`, so tooling documents its real type instead of the generated `OptionalField<T>` wrapper. Existing `@Schema` metadata is preserved. Generated OpenAPI properties are optional and nullable by default, matching PATCH semantics: a client may omit a property or explicitly send `null`. Jakarta Validation annotations (e.g. `@NotNull`) are placed inside the type argument `OptionalField<@NotNull String>`.
+
+For example:
+
+```java
+@OptionalClassReq
+public class UpdateUserRequest {
+    @Schema(description = "The user's display name", example = "Alice")
+    private String name;
+}
+```
+
+OpenAPI tooling sees `UpdateUserRequestReq.name` as a nullable string and keeps the description
+and example. It does not expose the `OptionalField` implementation properties (`fieldName`,
+`present`, and `value`). No additional OpenAPI configuration is required beyond the annotation
+dependency already used by your application.
 
 ## Builder
 

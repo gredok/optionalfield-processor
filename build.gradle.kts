@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.gredok"
-version = "0.1.0"
+version = "0.2.0"
 
 java {
     toolchain {
@@ -22,10 +22,12 @@ repositories {
 
 dependencies {
     // Jackson
-    implementation("tools.jackson.core:jackson-databind:3.0.3")
-    implementation("com.fasterxml.jackson.core:jackson-annotations:3.0-rc5")
+    implementation("tools.jackson.core:jackson-databind:3.2.2")
+    implementation("com.fasterxml.jackson.core:jackson-annotations:2.22")
+//    implementation("com.fasterxml.jackson.core:jackson-annotations:3.0-rc5")
+
     // Jakarta Validation
-    implementation("jakarta.validation:jakarta.validation-api:3.0.2")
+    implementation("jakarta.validation:jakarta.validation-api:3.1.1")
 
     // Lombok
     compileOnly("org.projectlombok:lombok:1.18.30")
@@ -37,6 +39,9 @@ dependencies {
 
     testImplementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
     testImplementation("org.glassfish:jakarta.el:4.0.2")
+
+    // OpenAPI schema integration
+    testImplementation("io.swagger.core.v3:swagger-core:2.2.30")
 
     testCompileOnly("org.projectlombok:lombok:1.18.30")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.30")

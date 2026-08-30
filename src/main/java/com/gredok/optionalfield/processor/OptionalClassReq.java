@@ -29,7 +29,11 @@ import java.lang.annotation.Target;
  *       field level</li>
  *   <li>Jakarta Validation annotations (e.g. {@code @NotNull}) — placed inside the type
  *       argument: {@code OptionalField<@NotNull String>}</li>
- *   <li>{@code @Schema} (OpenAPI) — dropped</li>
+ *   <li>{@code @Schema} (OpenAPI) — when Swagger annotations are available, generated for every
+ *       field and merged with any source annotation metadata. Unless the source annotation
+ *       already declares {@code implementation}, it points at the field's real type rather than
+ *       {@code OptionalField<T>}. The generated schema is nullable by default so it represents
+ *       an explicitly supplied {@code null} value</li>
  * </ul>
  */
 @Target(ElementType.TYPE)
