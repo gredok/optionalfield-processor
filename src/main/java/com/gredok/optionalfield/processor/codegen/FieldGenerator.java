@@ -1,6 +1,7 @@
 package com.gredok.optionalfield.processor.codegen;
 
 import java.io.PrintWriter;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import javax.lang.model.element.AnnotationMirror;
@@ -51,12 +52,17 @@ final class FieldGenerator {
 
         fieldDeclaration.append("OptionalField<");
 
-        // Add type annotations (e.g. @NotNull)
-        typeAnnotations.forEach(annotation ->
-                fieldDeclaration
-                        .append("@")
-                        .append(AnnotationTextRenderer.getSimpleAnnotationName(annotation)).append(" ")
-        );
+        // Add type annotations (e.g. @NotNull). KAPT's JetBrains nullability annotations need
+        // special handling because older versions cannot legally be emitted at TYPE_USE.
+        Set<String> generatedTypeAnnotations = new LinkedHashSet<>();
+        typeAnnotations.forEach(annotation -> {
+            String annotationText = NullabilityAnnotationSupport.generatedTypeAnnotationText(annotation);
+            if (annotationText != null) {
+                generatedTypeAnnotations.add(annotationText);
+            }
+        });
+        generatedTypeAnnotations.forEach(annotationText ->
+                fieldDeclaration.append("@").append(annotationText).append(" "));
 
         // Add the type
         TypeMirror fieldType = field.asType();

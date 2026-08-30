@@ -1,6 +1,8 @@
 package com.gredok.optionalfield.processor.codegen;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.DeclaredType;
@@ -82,9 +84,16 @@ final class TypeNames {
                     // Get annotations on the type argument
                     TypeMirror typeArg = typeArgs.get(i);
                     List<? extends AnnotationMirror> annotations = typeArg.getAnnotationMirrors();
+                    Set<String> generatedAnnotations = new LinkedHashSet<>();
                     for (AnnotationMirror annotation : annotations) {
-                        genericType.append("@").append(AnnotationTextRenderer.getSimpleAnnotationName(annotation)).append(" ");
+                        String annotationText =
+                                NullabilityAnnotationSupport.generatedTypeAnnotationText(annotation);
+                        if (annotationText != null) {
+                            generatedAnnotations.add(annotationText);
+                        }
                     }
+                    generatedAnnotations.forEach(annotationText ->
+                            genericType.append("@").append(annotationText).append(" "));
 
                     genericType.append(getSimpleType(typeArg));
                 }

@@ -20,7 +20,7 @@ final class ImportCollector {
         Set<String> imports = new HashSet<>();
         for (AnnotationMirror annotation : field.getAnnotationMirrors()) {
             if (!annotation.getAnnotationType().toString().contains("OptionalField")) {
-                imports.add(annotation.getAnnotationType().toString());
+                addGeneratedAnnotationImport(imports, annotation);
             }
         }
         return imports;
@@ -44,18 +44,26 @@ final class ImportCollector {
 
             // Add imports for annotations on the type
             for (AnnotationMirror annotation : type.getAnnotationMirrors()) {
-                imports.add(annotation.getAnnotationType().toString());
+                addGeneratedAnnotationImport(imports, annotation);
             }
 
             // Add imports for generic parameters
             for (TypeMirror typeArg : declaredType.getTypeArguments()) {
                 imports.addAll(getRequiredImports(typeArg, skippedPackage));
                 for (AnnotationMirror annotation : typeArg.getAnnotationMirrors()) {
-                    imports.add(annotation.getAnnotationType().toString());
+                    addGeneratedAnnotationImport(imports, annotation);
                 }
             }
         }
 
         return imports;
+    }
+
+    private static void addGeneratedAnnotationImport(
+            Set<String> imports, AnnotationMirror annotation) {
+        String generatedImport = NullabilityAnnotationSupport.generatedImport(annotation);
+        if (generatedImport != null) {
+            imports.add(generatedImport);
+        }
     }
 }
