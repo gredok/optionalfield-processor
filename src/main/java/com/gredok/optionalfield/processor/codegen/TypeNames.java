@@ -8,6 +8,7 @@ import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.Elements;
 
 /** Formats {@link TypeMirror}s as the Java source text to emit in the generated class. */
 final class TypeNames {
@@ -51,7 +52,7 @@ final class TypeNames {
         return type.toString();
     }
 
-    static String getSimpleType(TypeMirror type) {
+    static String getSimpleType(TypeMirror type, Elements elementUtils) {
         if (type.getKind().isPrimitive()) {
             return switch (type.getKind()) {
                 case BOOLEAN -> "Boolean";
@@ -87,7 +88,7 @@ final class TypeNames {
                     Set<String> generatedAnnotations = new LinkedHashSet<>();
                     for (AnnotationMirror annotation : annotations) {
                         String annotationText =
-                                NullabilityAnnotationSupport.generatedTypeAnnotationText(annotation);
+                                NullabilityAnnotationSupport.generatedTypeAnnotationText(annotation, elementUtils);
                         if (annotationText != null) {
                             generatedAnnotations.add(annotationText);
                         }
@@ -95,7 +96,7 @@ final class TypeNames {
                     generatedAnnotations.forEach(annotationText ->
                             genericType.append("@").append(annotationText).append(" "));
 
-                    genericType.append(getSimpleType(typeArg));
+                    genericType.append(getSimpleType(typeArg, elementUtils));
                 }
 
                 genericType.append(">");

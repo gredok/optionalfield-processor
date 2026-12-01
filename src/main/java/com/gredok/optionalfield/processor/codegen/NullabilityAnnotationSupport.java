@@ -1,8 +1,15 @@
 package com.gredok.optionalfield.processor.codegen;
 
 import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.util.Elements;
 
-/** Handles nullability annotations emitted by Kotlin KAPT stubs. */
+/**
+ * Handles nullability annotations emitted by Kotlin KAPT stubs.
+ *
+ * <p>JetBrains {@code @NotNull} is converted to Jakarta Validation's {@code @NotNull} only when
+ * that annotation is on the consumer's compile classpath. Otherwise it is dropped, so a consumer
+ * without {@code jakarta.validation-api} still compiles (and has no validator to honor it anyway).
+ */
 final class NullabilityAnnotationSupport {
 
     private static final String JETBRAINS_NOT_NULL = "org.jetbrains.annotations.NotNull";
@@ -16,10 +23,10 @@ final class NullabilityAnnotationSupport {
      * Returns the annotation import needed by generated source, or {@code null} when the source
      * annotation should not be forwarded.
      */
-    static String generatedImport(AnnotationMirror annotation) {
+    static String generatedImport(AnnotationMirror annotation, Elements elementUtils) {
         String qualifiedName = annotation.getAnnotationType().toString();
         return switch (qualifiedName) {
-            case JETBRAINS_NOT_NULL -> JAKARTA_NOT_NULL;
+            case JETBRAINS_NOT_NULL -> isJakartaNotNullAvailable(elementUtils) ? JAKARTA_NOT_NULL : null;
             case JETBRAINS_NULLABLE -> null;
             default -> qualifiedName;
         };
@@ -30,12 +37,17 @@ final class NullabilityAnnotationSupport {
      * annotation is required. Kotlin nullable types need no annotation because an
      * {@code OptionalField} value may already be {@code null}.
      */
-    static String generatedTypeAnnotationText(AnnotationMirror annotation) {
+    static String generatedTypeAnnotationText(AnnotationMirror annotation, Elements elementUtils) {
         String qualifiedName = annotation.getAnnotationType().toString();
         return switch (qualifiedName) {
-            case JETBRAINS_NOT_NULL -> "NotNull";
+            case JETBRAINS_NOT_NULL -> isJakartaNotNullAvailable(elementUtils) ? "NotNull" : null;
             case JETBRAINS_NULLABLE -> null;
             default -> AnnotationTextRenderer.getSimpleAnnotationName(annotation);
         };
+    }
+
+    /** Whether {@code jakarta.validation.constraints.NotNull} is on the processor's classpath. */
+    static boolean isJakartaNotNullAvailable(Elements elementUtils) {
+        return elementUtils.getTypeElement(JAKARTA_NOT_NULL) != null;
     }
 }

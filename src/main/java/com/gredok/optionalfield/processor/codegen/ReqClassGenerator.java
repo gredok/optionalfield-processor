@@ -56,9 +56,9 @@ public final class ReqClassGenerator {
             // Collect imports
             for (Element field : classElement.getEnclosedElements()) {
                 if (FieldGenerator.isProcessableField(field)) {
-                    imports.addAll(ImportCollector.getAnnotationImports(field));
+                    imports.addAll(ImportCollector.getAnnotationImports(field, elementUtils));
                 }
-                imports.addAll(ImportCollector.getRequiredImports(field.asType(), classElement.getSimpleName() + "Builder"));
+                imports.addAll(ImportCollector.getRequiredImports(field.asType(), classElement.getSimpleName() + "Builder", elementUtils));
             }
 
             try (PrintWriter out = new PrintWriter(sourceFile.openWriter())) {

@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.gredok"
-version = "0.3.0"
+version = "0.3.1"
 
 java {
     toolchain {
@@ -46,7 +46,8 @@ dependencies {
     testCompileOnly("org.projectlombok:lombok:1.18.30")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.30")
     // Matches the FIELD-only nullability annotations commonly emitted by Kotlin KAPT stubs.
-    testCompileOnly("org.jetbrains:annotations:13.0")
+    // testImplementation (not compileOnly) so NoValidationApiCompileTest can hand it to javac.
+    testImplementation("org.jetbrains:annotations:13.0")
 
     // Add the processor to the test classpath
     testAnnotationProcessor(project(":"))

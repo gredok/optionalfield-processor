@@ -71,8 +71,8 @@ Available on Maven Central — no extra repositories or credentials needed.
 
 ```kotlin
 dependencies {
-    implementation("com.gredok:optionalfield-processor:0.3.0")
-    annotationProcessor("com.gredok:optionalfield-processor:0.3.0")
+    implementation("com.gredok:optionalfield-processor:0.3.1")
+    annotationProcessor("com.gredok:optionalfield-processor:0.3.1")
 }
 
 repositories {
@@ -86,7 +86,7 @@ repositories {
 <dependency>
     <groupId>com.gredok</groupId>
     <artifactId>optionalfield-processor</artifactId>
-    <version>0.3.0</version>
+    <version>0.3.1</version>
 </dependency>
 ```
 

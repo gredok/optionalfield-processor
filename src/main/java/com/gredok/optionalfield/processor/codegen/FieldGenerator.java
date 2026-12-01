@@ -56,7 +56,7 @@ final class FieldGenerator {
         // special handling because older versions cannot legally be emitted at TYPE_USE.
         Set<String> generatedTypeAnnotations = new LinkedHashSet<>();
         typeAnnotations.forEach(annotation -> {
-            String annotationText = NullabilityAnnotationSupport.generatedTypeAnnotationText(annotation);
+            String annotationText = NullabilityAnnotationSupport.generatedTypeAnnotationText(annotation, elementUtils);
             if (annotationText != null) {
                 generatedTypeAnnotations.add(annotationText);
             }
@@ -67,7 +67,7 @@ final class FieldGenerator {
         // Add the type
         TypeMirror fieldType = field.asType();
         fieldDeclaration
-                .append(TypeNames.getSimpleType(fieldType))
+                .append(TypeNames.getSimpleType(fieldType, elementUtils))
                 .append("> ")
                 .append(field.getSimpleName())
                 .append(" = new OptionalField<>(\"").append(field.getSimpleName()).append("\", false, null)")
