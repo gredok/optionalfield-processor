@@ -71,8 +71,8 @@ Available on Maven Central — no extra repositories or credentials needed.
 
 ```kotlin
 dependencies {
-    implementation("com.gredok:optionalfield-processor:0.2.1")
-    annotationProcessor("com.gredok:optionalfield-processor:0.2.1")
+    implementation("com.gredok:optionalfield-processor:0.3.0")
+    annotationProcessor("com.gredok:optionalfield-processor:0.3.0")
 }
 
 repositories {
@@ -86,7 +86,7 @@ repositories {
 <dependency>
     <groupId>com.gredok</groupId>
     <artifactId>optionalfield-processor</artifactId>
-    <version>0.2.1</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -113,6 +113,25 @@ OpenAPI tooling sees `UpdateUserRequestReq.name` as a nullable string and keeps 
 and example. It does not expose the `OptionalField` implementation properties (`fieldName`,
 `present`, and `value`). No additional OpenAPI configuration is required beyond the annotation
 dependency already used by your application.
+
+## Empty strings
+
+By default an empty string is kept as `""`: for PATCH APIs, "set to empty" and "set to null" are
+often different updates. To store a cleared text input as `null` instead, opt in per class:
+
+```java
+@OptionalClassReq(emptyStringAsNull = true)
+public class UpdateUserRequest {
+    private String name;
+    private String note;
+}
+```
+
+With the option on, `{"note": ""}` gives `note.isPresent() == true` and `note.getValue() == null`.
+Absent fields and explicit `null`s are unaffected. Only top-level fields declared as `String` are
+converted; strings inside lists or nested objects keep `""`. A field that must not be null (a
+non-null Kotlin `String`, or one annotated `@NotNull`) is converted too, so Bean Validation
+rejects `""` for it.
 
 ## Builder
 

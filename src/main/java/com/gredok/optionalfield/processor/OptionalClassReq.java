@@ -39,4 +39,23 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface OptionalClassReq {
+
+    /**
+     * When {@code true}, an empty JSON string ({@code ""}) sent for a {@code String}-typed field
+     * is deserialized as a present field with a {@code null} value, so a cleared text input is
+     * stored as {@code NULL} rather than {@code ''}.
+     *
+     * <p>Defaults to {@code false}: empty strings are kept as {@code ""}, since for PATCH APIs the
+     * two commonly represent distinct updates. Absent fields and explicit {@code null}s are
+     * unaffected either way, and only top-level fields of the annotated class are converted
+     * (strings nested inside collections or other objects are left as they are), and only fields
+     * declared as {@code String} — an {@code Object} or {@code CharSequence} field keeps {@code ""}.
+     *
+     * <p>The conversion also applies to fields that must not be {@code null} (a non-null Kotlin
+     * {@code String}, or one annotated {@code @NotNull}): {@code ""} becomes {@code null} there too,
+     * so Bean Validation rejects it rather than accepting an empty value.
+     *
+     * @return whether empty strings become {@code null} on deserialization
+     */
+    boolean emptyStringAsNull() default false;
 }

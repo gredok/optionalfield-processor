@@ -1,5 +1,6 @@
 package com.gredok.optionalfield.processor.codegen;
 
+import com.gredok.optionalfield.processor.OptionalClassReq;
 import com.gredok.optionalfield.processor.OptionalFieldProcessor;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -213,6 +214,13 @@ public final class ReqClassGenerator {
         out.println("        @Override protected Class<" + reqClassName + "> rawClass() {");
         out.println("            return " + reqClassName + ".class;");
         out.println("        }");
+
+        OptionalClassReq options = classElement.getAnnotation(OptionalClassReq.class);
+        if (options != null && options.emptyStringAsNull()) {
+            out.println("        @Override protected boolean emptyStringAsNull() {");
+            out.println("            return true;");
+            out.println("        }");
+        }
 
         out.println("    }");
     }

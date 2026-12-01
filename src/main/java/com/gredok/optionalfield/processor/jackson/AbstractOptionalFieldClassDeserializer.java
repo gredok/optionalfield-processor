@@ -53,6 +53,18 @@ public abstract class AbstractOptionalFieldClassDeserializer<T> extends ValueDes
      */
     protected abstract Class<T> rawClass();
 
+    /**
+     * Whether an empty JSON string ({@code ""}) read into a top-level {@code String} field should
+     * become {@code null}. The generated {@code *Req} deserializer overrides this to return
+     * {@code true} when the source class is annotated with
+     * {@code @OptionalClassReq(emptyStringAsNull = true)}.
+     *
+     * @return {@code false} by default, keeping {@code ""} as-is
+     */
+    protected boolean emptyStringAsNull() {
+        return false;
+    }
+
     private static final ObjectMapper mapper = JsonMapper
             .builder()
             .build();
@@ -126,9 +138,13 @@ public abstract class AbstractOptionalFieldClassDeserializer<T> extends ValueDes
                 fieldType = ctxt.getTypeFactory().constructType(field.getGenericType());
             }
 
-            // Empty strings ("") are kept as-is, not coerced to null — for PATCH APIs these
-            // commonly represent distinct updates.
+            // Empty strings ("") are kept as-is by default — for PATCH APIs these commonly
+            // represent distinct updates — unless the class opted in via emptyStringAsNull().
             fieldValue = ctxt.readTreeAsValue(fieldNode, fieldType);
+            // Keyed on the declared type, so Object/CharSequence fields that receive "" keep it.
+            if (fieldType.hasRawClass(String.class) && "".equals(fieldValue) && emptyStringAsNull()) {
+                fieldValue = null;
+            }
         }
 
         if (isAssignableFrom(field.getGenericType(), OptionalField.class)) {
